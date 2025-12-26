@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GGB - 带点的示例</title>
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", 
+                   "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      padding: 30px;
+      max-width: 1000px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #718096;
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+
+    #canvas {
+      display: block;
+      margin: 0 auto;
+      background: #f7fafc;
+      border-radius: 8px;
+    }
+
+    .controls {
+      margin-top: 20px;
+      padding: 20px;
+      background: #f7fafc;
+      border-radius: 8px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-label {
+      font-weight: 600;
+      color: #2d3748;
+      min-width: 80px;
+      font-size: 15px;
+    }
+
+    .slider-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .slider-value {
+      font-family: "Courier New", monospace;
+      font-weight: 600;
+      color: #4a5568;
+      min-width: 80px;
+      text-align: right;
+      font-size: 15px;
+    }
+
+    .info {
+      margin-top: 16px;
+      padding: 12px;
+      background: #edf2f7;
+      border-left: 4px solid #667eea;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #4a5568;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📐 线性函数 + 可拖拽点</h1>
+    <p class="subtitle">拖动滑块调整函数，拖动点观察坐标变化</p>
+    
+    <svg id="canvas" width="900" height="500"></svg>
+    
+    <div class="controls" id="controls"></div>
+    
+    <div class="info">
+      💡 <strong>蓝点 A</strong>：自由拖拽  |  
+      <strong>红点 P</strong>：约束在函数 f(x) 上
+    </div>
+  </div>
+  
+  <script type="module">
+    import { Scene } from "../src/core/Scene.js";
+    import { createAxes } from "../src/core/Axes.js";
+    import { FunctionPlot } from "../src/components/FunctionPlot.js";
+    import { Slider } from "../src/components/Slider.js";
+    import { Point, constrainToFunction } from "../src/components/Point.js";
+
+    // 创建场景
+    const svg = d3.select("#canvas");
+    const scene = new Scene(svg);
+
+    // 初始化状态
+    scene.setState("a", 1);
+    scene.setState("b", 0);
+
+    // 创建坐标系
+    const axes = createAxes(svg);
+
+    // 数学定义
+    function f(x) {
+      return scene.getState("a") * x + scene.getState("b");
+    }
+
+    // 绘制函数
+    FunctionPlot(scene, axes, f);
+
+    // 滑块（使用新的 HTML 布局）
+    Slider(scene, "斜率 (a)", "a", -3, 3);
+    Slider(scene, "截距 (b)", "b", -10, 10);
+
+    // 添加自由点（在第一象限）
+    Point(scene, axes, "A", 3, 4, { 
+      color: "#3182ce", 
+      draggable: true 
+    });
+
+    // 添加约束在函数上的点
+    Point(scene, axes, "P", 2, f(2), { 
+      color: "#e53e3e", 
+      draggable: true,
+      constraint: constrainToFunction(f)
+    });
+  </script>
+</body>
+</html>
+
